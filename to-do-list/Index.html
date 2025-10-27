@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ro">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>🌸 Lista mea de sarcini</title>
+
+    <!-- Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root{
+            /* Dark Mode palette: neptun (deep blue) + muștar (mustard) */
+            --bg:#041123;
+            --card:#07243a;
+            --accent:#FFB703; /* mustard */
+            --soft:#0b374b;
+            --muted:#94a3b8;
+            --done:#6b7786;
+            --shadow: 0 10px 30px rgba(2,8,23,0.6);
+            --glass: rgba(255,255,255,0.03);
+            --radius:22px; /* very rounded corners */
+            font-family: "Inter", "Poppins", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial;
+            color:#E6EEF6;
+        }
+
+        html,body{
+            height:100%;
+            margin:0;
+            background:linear-gradient(180deg,var(--bg),#041829 60%);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+
+        .app {
+            width:clamp(320px,90vw,640px);
+            background:linear-gradient(180deg,var(--card),var(--soft));
+            border-radius:calc(var(--radius) + 6px);
+            padding:26px;
+            box-shadow:var(--shadow);
+            backdrop-filter: blur(6px);
+            border:1px solid rgba(255,255,255,0.04);
+        }
+
+        .header {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:12px;
+            margin-bottom:14px;
+        }
+
+        h1{
+            margin:0;
+            font-size:18px;
+            display:flex;
+            align-items:center;
+            gap:10px;
+            font-weight:600;
+            letter-spacing:0.2px;
+            color:var(--accent);
+        }
+
+        .subtitle{
+            font-size:12px;
+            color:var(--muted);
+            margin-top:6px;
+            font-weight:500;
+        }
+
+        .input-row{
+            display:flex;
+            gap:10px;
+            margin-bottom:12px;
+            align-items:center;
+        }
+
+        /* Add task input style (rounded, Inter) */
+        .input {
+            flex:1;
+            display:flex;
+            gap:8px;
+            align-items:center;
+            background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            padding:10px;
+            border-radius:999px;
+            border:1px solid rgba(255,255,255,0.04);
+            box-shadow: 0 6px 18px rgba(3,10,20,0.6) inset;
+        }
+
+        .input input{
+            border:0;
+            outline:0;
+            background:transparent;
+            font-size:15px;
+            padding:8px 6px;
+            width:100%;
+            color:var(--E6EEF6);
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            color: #E6EEF6;
+        }
+
+        /* Search row (smaller pill) */
+        .search-row{
+            display:flex;
+            gap:10px;
+            margin-bottom:12px;
+            align-items:center;
+        }
+
+        .search {
+            flex:1;
+            display:flex;
+            gap:8px;
+            align-items:center;
+            background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            padding:8px;
+            border-radius:999px;
+            border:1px solid rgba(255,255,255,0.03);
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+
+        .search input{
+            border:0;
+            outline:0;
+            background:transparent;
+            font-size:13px;
+            padding:6px 6px;
+            width:100%;
+            color:#BFD7EA;
+            font-family:"Inter", system-ui;
+        }
+
+        .add-btn{
+            min-width:44px;
+            height:44px;
+            border-radius:999px;
+            border:0;
+            background:linear-gradient(180deg,var(--accent),#D99A00);
+            color:#071123;
+            font-size:22px;
+            display:grid;
+            place-items:center;
+            box-shadow: 0 8px 22px rgba(255,183,3,0.18);
+            cursor:pointer;
+            transition:transform .12s ease, box-shadow .12s;
+            font-family: "Inter", system-ui;
+            padding:0 14px;
+        }
+
+        .add-btn:active{ transform:scale(.96); }
+        .add-btn:focus{ outline:3px solid rgba(255,183,3,0.12); }
+
+        ul.tasks{
+            list-style:none;
+            margin:0;
+            padding:6px;
+            max-height:58vh;
+            overflow:auto;
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+        }
+
+        li.task{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:12px;
+            padding:12px;
+            background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border-radius:16px;
+            border:1px solid rgba(255,255,255,0.03);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+            transform-origin:center;
+            opacity:1;
+            transition:transform .18s ease, opacity .18s ease;
+        }
+
+        .task.new {
+            animation:fadeIn .28s ease both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity:0; transform: translateY(8px) scale(.995); }
+            to   { opacity:1; transform: translateY(0) scale(1); }
+        }
+
+        .left{
+            display:flex;
+            align-items:center;
+            gap:12px;
+            flex:1;
+            min-width:0;
+        }
+
+        .check {
+            width:44px;
+            height:44px;
+            border-radius:12px;
+            display:grid;
+            place-items:center;
+            background:linear-gradient(180deg,#071F36,rgba(255,255,255,0.02));
+            border:1px solid rgba(255,255,255,0.02);
+            cursor:pointer;
+            font-size:18px;
+            color:var(--accent);
+            font-family: "Inter", system-ui;
+        }
+
+        .text{
+            font-size:15px;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            white-space:nowrap;
+            margin-right:6px;
+            color:#E6EEF6;
+            font-family:"Inter", system-ui;
+        }
+
+        .text.done{
+            text-decoration:line-through;
+            color:var(--done);
+            opacity:.9;
+        }
+
+        .controls{
+            display:flex;
+            gap:8px;
+            align-items:center;
+        }
+
+        .icon-btn{
+            width:40px;
+            height:40px;
+            border-radius:10px;
+            border:0;
+            background:transparent;
+            display:grid;
+            place-items:center;
+            cursor:pointer;
+            font-size:16px;
+            transition:background .12s, transform .12s;
+            color:#FFB3A3;
+            font-family:"Inter", system-ui;
+        }
+
+        .icon-btn:hover{ background:rgba(255,255,255,0.02); transform:translateY(-2px); }
+
+        .delete{
+            color:#FF8B8B;
+        }
+
+        .empty, .no-results{
+            text-align:center;
+            color:var(--muted);
+            padding:18px 8px;
+            font-size:14px;
+        }
+
+        footer.info{
+            margin-top:12px;
+            text-align:center;
+            font-size:12px;
+            color:var(--muted);
+        }
+
+        /* responsive small screens */
+        @media (max-width:420px){
+            .app{ padding:18px; border-radius:12px; }
+            .add-btn{ min-width:40px; height:40px; }
+            .check{ width:36px; height:36px; border-radius:8px; }
+            .icon-btn{ width:36px; height:36px; border-radius:8px; }
+            h1{ font-size:16px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="app" role="application" aria-label="Lista mea de sarcini">
+        <div class="header">
+            <div>
+                <h1>🌊 Lista mea de sarcini</h1>
+                <div class="subtitle">Neptun & muștar — Dark Mode, local</div>
+            </div>
+        </div>
+
+        <!-- Search input -->
+        <div class="search-row" aria-hidden="false">
+            <div class="search" role="search">
+                <input id="searchInput" type="search" placeholder="Caută sarcini..." aria-label="Căutare sarcini" />
+            </div>
+        </div>
+
+        <div class="input-row" aria-hidden="false">
+            <div class="input" role="search">
+                <input id="taskInput" type="text" placeholder="Adaugă o sarcină..." aria-label="Text sarcină" />
+            </div>
+            <button id="addBtn" class="add-btn" aria-label="Adaugă sarcină">+</button>
+        </div>
+
+        <ul id="tasksList" class="tasks" aria-live="polite"></ul>
+
+        <div id="empty" class="empty" hidden>Nu ai nicio sarcină. Adaugă una nouă!</div>
+        <div id="noResults" class="no-results" hidden>Nicio sarcină nu corespunde căutării.</div>
+
+        <footer class="info">Sincronizare locală • Apasă Enter pentru a adăuga</footer>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'todo.tasks.v1';
+        const input = document.getElementById('taskInput');
+        const addBtn = document.getElementById('addBtn');
+        const list = document.getElementById('tasksList');
+        const emptyEl = document.getElementById('empty');
+        const noResultsEl = document.getElementById('noResults');
+        const searchInput = document.getElementById('searchInput');
+
+        let tasks = [];
+
+        function save(){
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            renderEmpty();
+        }
+
+        function load(){
+            try{
+                const raw = localStorage.getItem(STORAGE_KEY);
+                tasks = raw ? JSON.parse(raw) : [];
+            }catch(e){
+                tasks = [];
+            }
+        }
+
+        function uid(){
+            return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+        }
+
+        function createTaskElement(task, isNew = false){
+            const li = document.createElement('li');
+            li.className = 'task' + (isNew ? ' new' : '');
+            li.dataset.id = task.id;
+
+            const left = document.createElement('div'); left.className = 'left';
+            const check = document.createElement('button'); check.className = 'check'; check.setAttribute('aria-label','Marchează realizat');
+            check.innerHTML = task.done ? '✔️' : '◻️';
+
+            const txt = document.createElement('div'); txt.className = 'text' + (task.done ? ' done' : '');
+            txt.textContent = task.text;
+            txt.title = task.text;
+
+            left.appendChild(check);
+            left.appendChild(txt);
+
+            const controls = document.createElement('div'); controls.className = 'controls';
+            const del = document.createElement('button'); del.className = 'icon-btn delete'; del.setAttribute('aria-label','Șterge'); del.innerHTML = '✖️';
+
+            controls.appendChild(del);
+
+            li.appendChild(left);
+            li.appendChild(controls);
+
+            // events
+            check.addEventListener('click', () => {
+                toggleDone(task.id);
+            });
+
+            del.addEventListener('click', () => {
+                removeWithAnimation(li, task.id);
+            });
+
+            // remove 'new' class after animation end to avoid re-triggering
+            li.addEventListener('animationend', () => li.classList.remove('new'));
+
+            return li;
+        }
+
+        function render(){
+            list.innerHTML = '';
+            tasks.forEach(t => list.appendChild(createTaskElement(t)));
+            renderEmpty();
+            applySearchFilter(searchInput.value || '');
+        }
+
+        function renderEmpty(){
+            emptyEl.hidden = tasks.length > 0;
+        }
+
+        function addTask(text){
+            const trimmed = text.trim();
+            if(!trimmed) return;
+            const t = { id: uid(), text: trimmed, done: false, created: Date.now() };
+            tasks.unshift(t);
+            save();
+            // insert at top with animation
+            const el = createTaskElement(t, true);
+            list.insertBefore(el, list.firstChild);
+            input.value = '';
+            input.focus();
+            // re-run current search filter so new item respects it
+            applySearchFilter(searchInput.value || '');
+        }
+
+        function toggleDone(id){
+            const idx = tasks.findIndex(t => t.id === id);
+            if(idx === -1) return;
+            tasks[idx].done = !tasks[idx].done;
+            save();
+            // update DOM element
+            const li = list.querySelector(`li[data-id="${id}"]`);
+            if(li){
+                const check = li.querySelector('.check');
+                const text = li.querySelector('.text');
+                check.innerHTML = tasks[idx].done ? '✔️' : '◻️';
+                text.classList.toggle('done', tasks[idx].done);
+            }
+        }
+
+        function removeWithAnimation(element, id){
+            element.style.opacity = '0';
+            element.style.transform = 'translateX(8px) scale(.995)';
+            element.style.transition = 'opacity .18s, transform .18s';
+            setTimeout(() => {
+                element.remove();
+                tasks = tasks.filter(t => t.id !== id);
+                save();
+                applySearchFilter(searchInput.value || '');
+            }, 180);
+        }
+
+        // Search/filter logic (case-insensitive, on 'input' event)
+        function applySearchFilter(query){
+            const q = String(query || '').trim().toLowerCase();
+            const lis = list.querySelectorAll('li.task');
+            let visibleCount = 0;
+            lis.forEach(li => {
+                const text = (li.querySelector('.text')?.textContent || '').toLowerCase();
+                const match = q === '' ? true : text.includes(q);
+                li.style.display = match ? '' : 'none';
+                if(match) visibleCount++;
+            });
+
+            // show no results message only when there are tasks but none match the query
+            if(tasks.length === 0){
+                emptyEl.hidden = false;
+                noResultsEl.hidden = true;
+            } else {
+                emptyEl.hidden = true;
+                noResultsEl.hidden = (q === '' || visibleCount > 0);
+            }
+        }
+
+        addBtn.addEventListener('click', () => addTask(input.value));
+        input.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter') addTask(input.value);
+            if(e.key === 'Escape') input.value = '';
+        });
+
+        // search input event (case-insensitive)
+        searchInput.addEventListener('input', (e) => {
+            applySearchFilter(e.target.value);
+        });
+
+        // init
+        document.addEventListener('DOMContentLoaded', () => {
+            load();
+            render();
+        });
+
+        // expose simple debug (optional)
+        window.todoApp = { get tasks(){ return tasks.slice(); } };
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+in html "Adaugă funcționalitate de căutare (input, stil CSS, și logică JS case-insensitive pe evenimentul 'input'). Schimbă paleta de culori în Dark Mode (neptun și galben muștar) și asigură-te că inputurile/butoanele folosesc fontul 'Inter' și au colțuri foarte rotunjite."
+
+in script "// Adaugă o funcție care gestionează un câmp de căutare. 
+           // La tastare, filtrează lista de task-uri (ul) pentru a ascunde task-urile 
+           // care nu se potrivesc cu termenul de căutare (cazul insensibil la majuscule)."
+
+in style "/* Stilizare pentru elementul #searchInput: lățime de 100%, colțuri rotunjite, un pic de padding și box-shadow subtil. */"
